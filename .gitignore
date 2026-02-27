@@ -1,0 +1,74 @@
+# =====================
+# Environment Variables (SENSITIVE - DO NOT COMMIT)
+# =====================
+.env
+*.env
+.env.*
+!.env.example
+
+# =====================
+# Python
+# =====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# =====================
+# Virtual Environment
+# =====================
+.venv/
+venv/
+ENV/
+env/
+
+# =====================
+# Django
+# =====================
+*.log
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# =====================
+# IDE / Editor
+# =====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# =====================
+# macOS
+# =====================
+.DS_Store
+._*
+
+# =====================
+# Windows
+# =====================
+Thumbs.db
+Desktop.ini
+
+# =====================
+# Project Specific
+# =====================
+# Uploaded/generated files
+uploads/
+generated/
+
+# Coverage
+htmlcov/
+.coverage
+.pytest_cache/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Logs
+logs/
+*.log

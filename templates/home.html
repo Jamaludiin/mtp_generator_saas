@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}MTP Generator - AI-Powered Teaching Plan Creator{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden">
+    <!-- Hero Section -->
+    <div class="relative pt-20 pb-32">
+        <!-- Background decoration -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute top-60 -left-40 w-96 h-96 bg-accent-500/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center px-4 py-2 mb-8 rounded-full glass-card text-sm text-gray-300">
+                <span class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></span>
+                Powered by Advanced AI
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="bg-gradient-to-r from-white via-primary-200 to-accent-200 bg-clip-text text-transparent">
+                    Generate Teaching Plans
+                </span>
+                <br>
+                <span class="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">
+                    In Seconds
+                </span>
+            </h1>
+            
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+                Transform your Course Information Sheets into professional Micro Teaching Plans and Scheme of Work documents with AI-powered generation.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="{% url 'account_signup' %}" class="w-full sm:w-auto px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-2xl hover:from-primary-500 hover:to-accent-500 transition-all shadow-2xl shadow-primary-500/30 hover:shadow-primary-500/50 hover:-translate-y-0.5">
+                    Start Generating Free
+                </a>
+                <a href="#features" class="w-full sm:w-auto px-8 py-4 text-lg font-semibold text-gray-300 glass-card rounded-2xl hover:bg-slate-700/50 transition-all">
+                    See How It Works
+                </a>
+            </div>
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-8 mt-20 max-w-3xl mx-auto">
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-white mb-2">500+</div>
+                    <div class="text-gray-400">MTPs Generated</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-white mb-2">100+</div>
+                    <div class="text-gray-400">Active Users</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-white mb-2">99%</div>
+                    <div class="text-gray-400">Accuracy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Everything You Need</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Streamline your teaching document workflow with our comprehensive tools</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card rounded-2xl p-8 hover:border-primary-500/30 transition-all">
+                    <div class="w-14 h-14 bg-gradient-to-br from-primary-500/20 to-primary-500/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">MTP Generator</h3>
+                    <p class="text-gray-400">Upload your CIS and SOW, get a complete Micro Teaching Plan with detailed lesson activities.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="glass-card rounded-2xl p-8 hover:border-accent-500/30 transition-all">
+                    <div class="w-14 h-14 bg-gradient-to-br from-accent-500/20 to-accent-500/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">SOW Generator</h3>
+                    <p class="text-gray-400">Create professional Scheme of Work documents with weekly plans and assessment schedules.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="glass-card rounded-2xl p-8 hover:border-green-500/30 transition-all">
+                    <div class="w-14 h-14 bg-gradient-to-br from-green-500/20 to-green-500/10 rounded-xl flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">AI-Powered</h3>
+                    <p class="text-gray-400">Advanced AI generates engaging lesson activities tailored to your course content.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card rounded-3xl p-12 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-primary-600/20 to-accent-600/20"></div>
+                <div class="relative">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Get Started?</h2>
+                    <p class="text-gray-300 mb-8 max-w-xl mx-auto">Join educators who are saving hours on document preparation. Start with 3 free generations.</p>
+                    <a href="{% url 'account_signup' %}" class="inline-flex items-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-primary-600 to-accent-600 rounded-2xl hover:from-primary-500 hover:to-accent-500 transition-all shadow-xl">
+                        Create Free Account
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

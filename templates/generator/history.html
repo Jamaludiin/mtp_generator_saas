@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}History - MTP Generator{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Generation History</h1>
+            <p class="text-gray-400 mt-1">View all your generated documents</p>
+        </div>
+        <a href="{% url 'generator:home' %}" class="px-5 py-2.5 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-500 transition-colors flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            New Generation
+        </a>
+    </div>
+    
+    {% if requests %}
+    <div class="glass-card rounded-2xl overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-slate-800/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Type</th>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Course Code</th>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Course Name</th>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Status</th>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Tokens</th>
+                    <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Date</th>
+                    <th class="px-6 py-4 text-right text-sm font-medium text-gray-400">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700">
+                {% for req in requests %}
+                <tr class="hover:bg-slate-800/30">
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if req.type == 'mtp' %}bg-primary-500/20 text-primary-400{% else %}bg-accent-500/20 text-accent-400{% endif %}">
+                            {{ req.type|upper }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-white font-mono">{{ req.course_code|default:"-" }}</td>
+                    <td class="px-6 py-4 text-gray-300">{{ req.course_name|default:"-"|truncatechars:30 }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if req.status == 'completed' %}bg-green-500/20 text-green-400
+                            {% elif req.status == 'failed' %}bg-red-500/20 text-red-400
+                            {% elif req.status == 'processing' %}bg-yellow-500/20 text-yellow-400
+                            {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                            {{ req.status|title }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-400">{{ req.tokens_used|default:0 }}</td>
+                    <td class="px-6 py-4 text-gray-400">{{ req.created_at|date:"M d, Y H:i" }}</td>
+                    <td class="px-6 py-4 text-right">
+                        {% if req.status == 'completed' %}
+                        <div class="flex justify-end space-x-2">
+                            <a href="{% url 'generator:download' req.id 'markdown' %}" 
+                               class="px-3 py-1.5 text-xs font-medium text-gray-300 bg-slate-700 rounded-lg hover:bg-slate-600 transition-colors"
+                               title="Download Markdown">
+                                .md
+                            </a>
+                            <a href="{% url 'generator:download' req.id 'docx' %}"
+                               class="px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-500 transition-colors"
+                               title="Download Word">
+                                .docx
+                            </a>
+                        </div>
+                        {% elif req.status == 'failed' %}
+                        <span class="text-xs text-red-400" title="{{ req.error_message }}">Error</span>
+                        {% else %}
+                        <span class="text-xs text-gray-500">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="glass-card rounded-2xl p-12 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <h3 class="text-xl font-semibold text-white mb-2">No generations yet</h3>
+        <p class="text-gray-400 mb-6">Start by generating your first MTP or SOW document.</p>
+        <a href="{% url 'generator:home' %}" class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-500 transition-colors">
+            Generate Now
+            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

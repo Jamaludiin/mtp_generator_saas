@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+
+{% block title %}Generator - MTP Generator{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Document Generator</h1>
+        <p class="text-gray-400">Generate Micro Teaching Plans and Scheme of Work documents</p>
+    </div>
+    
+    <!-- Usage Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass-card rounded-xl p-4">
+            <div class="text-sm text-gray-400 mb-1">Plan</div>
+            <div class="text-lg font-semibold text-white capitalize">{{ tier }}</div>
+        </div>
+        <div class="glass-card rounded-xl p-4">
+            <div class="text-sm text-gray-400 mb-1">MTPs Remaining</div>
+            <div class="text-lg font-semibold text-primary-400">{{ mtp_remaining }}</div>
+        </div>
+        <div class="glass-card rounded-xl p-4">
+            <div class="text-sm text-gray-400 mb-1">SOWs Remaining</div>
+            <div class="text-lg font-semibold text-accent-400">{{ sow_remaining }}</div>
+        </div>
+        <div class="glass-card rounded-xl p-4">
+            <a href="{% url 'billing:pricing' %}" class="flex items-center text-sm text-primary-400 hover:text-primary-300">
+                <span>Upgrade Plan</span>
+                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div x-data="{ activeTab: 'mtp' }" class="space-y-6">
+        <!-- Tab Buttons -->
+        <div class="flex space-x-2">
+            <button @click="activeTab = 'mtp'" 
+                    :class="activeTab === 'mtp' ? 'bg-primary-600 text-white' : 'glass-card text-gray-300 hover:text-white'"
+                    class="px-6 py-3 rounded-xl font-medium transition-all">
+                <span class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    MTP Generator
+                </span>
+            </button>
+            <button @click="activeTab = 'sow'" 
+                    :class="activeTab === 'sow' ? 'bg-accent-600 text-white' : 'glass-card text-gray-300 hover:text-white'"
+                    class="px-6 py-3 rounded-xl font-medium transition-all">
+                <span class="flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    SOW Generator
+                </span>
+            </button>
+        </div>
+        
+        <!-- MTP Tab Content -->
+        <div x-show="activeTab === 'mtp'" x-cloak class="tab-content">
+            <div class="glass-card rounded-2xl p-8">
+                <form method="post" action="{% url 'generator:generate_mtp' %}" enctype="multipart/form-data"
+                      hx-post="{% url 'generator:generate_mtp' %}" hx-target="#result" hx-indicator="#mtp-loading">
+                    {% csrf_token %}
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- File Uploads -->
+                        <div class="space-y-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Upload Documents</h3>
+                            
+                            <!-- CIS Upload -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Course Information Sheet (CIS) *
+                                </label>
+                                <div class="border-2 border-dashed border-slate-600 rounded-xl p-6 text-center hover:border-primary-500 transition-colors">
+                                    <input type="file" name="cis_file" accept=".docx,.md,.txt" required
+                                           class="hidden" id="cis-file" onchange="updateFileName(this, 'cis-name')">
+                                    <label for="cis-file" class="cursor-pointer">
+                                        <svg class="w-10 h-10 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                        </svg>
+                                        <span class="text-gray-400">Drop CIS file or <span class="text-primary-400">browse</span></span>
+                                        <p id="cis-name" class="text-sm text-primary-400 mt-2"></p>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- SOW Upload (Optional) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Scheme of Work (SOW) <span class="text-gray-500 text-xs">(Optional)</span>
+                                </label>
+                                <div class="border-2 border-dashed border-slate-600 rounded-xl p-6 text-center hover:border-accent-500 transition-colors">
+                                    <input type="file" name="sow_file" accept=".docx,.md,.txt"
+                                           class="hidden" id="sow-file" onchange="updateFileName(this, 'sow-name')">
+                                    <label for="sow-file" class="cursor-pointer">
+                                        <svg class="w-10 h-10 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                        </svg>
+                                        <span class="text-gray-400">Drop SOW file or <span class="text-accent-400">browse</span></span>
+                                        <p id="sow-name" class="text-sm text-accent-400 mt-2"></p>
+                                    </label>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">If not provided, weekly plan will be extracted from CIS using AI</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Settings -->
+                        <div class="space-y-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Settings</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Lecturer Name</label>
+                                <input type="text" name="lecturer" placeholder="e.g., Dr. John Smith"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-primary-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Programme Manager</label>
+                                <input type="text" name="programme_manager" placeholder="e.g., Prof. Jane Doe"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-primary-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Head of Department</label>
+                                <input type="text" name="hod" placeholder="e.g., Dr. Bob Wilson"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-primary-500">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Venue</label>
+                                    <input type="text" name="venue" value="A0712 / A0713"
+                                           class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Total Students</label>
+                                    <input type="text" name="total_students" value="20"
+                                           class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-primary-500">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Lecture Time</label>
+                                    <input type="text" name="lecture_time" value="2:00pm - 3:00pm"
+                                           class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Lab Time</label>
+                                    <input type="text" name="lab_time" value="2:30pm - 5:30pm"
+                                           class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-primary-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-end">
+                        <button type="submit" 
+                                {% if not can_generate_mtp %}disabled{% endif %}
+                                class="px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-500 text-white font-semibold rounded-xl hover:from-primary-500 hover:to-primary-400 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+                            <span id="mtp-loading" class="htmx-indicator mr-2">
+                                <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </span>
+                            Generate MTP
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- SOW Tab Content -->
+        <div x-show="activeTab === 'sow'" x-cloak class="tab-content">
+            <div class="glass-card rounded-2xl p-8">
+                <form method="post" action="{% url 'generator:generate_sow' %}" enctype="multipart/form-data"
+                      hx-post="{% url 'generator:generate_sow' %}" hx-target="#result" hx-indicator="#sow-loading">
+                    {% csrf_token %}
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- File Upload -->
+                        <div class="space-y-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Upload Document</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">
+                                    Course Information Sheet (CIS) *
+                                </label>
+                                <div class="border-2 border-dashed border-slate-600 rounded-xl p-6 text-center hover:border-accent-500 transition-colors">
+                                    <input type="file" name="cis_file" accept=".docx,.md,.txt" required
+                                           class="hidden" id="sow-cis-file" onchange="updateFileName(this, 'sow-cis-name')">
+                                    <label for="sow-cis-file" class="cursor-pointer">
+                                        <svg class="w-10 h-10 mx-auto text-gray-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                        </svg>
+                                        <span class="text-gray-400">Drop CIS file or <span class="text-accent-400">browse</span></span>
+                                        <p id="sow-cis-name" class="text-sm text-accent-400 mt-2"></p>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Settings -->
+                        <div class="space-y-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Settings</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Semester</label>
+                                <input type="text" name="semester" placeholder="e.g., September 2024"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-accent-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Faculty</label>
+                                <input type="text" name="faculty" value="FISE"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-accent-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Department</label>
+                                <input type="text" name="department" value="Information Sciences & Computing"
+                                       class="w-full px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:border-accent-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 flex justify-end">
+                        <button type="submit"
+                                {% if not can_generate_sow %}disabled{% endif %}
+                                class="px-8 py-4 bg-gradient-to-r from-accent-600 to-accent-500 text-white font-semibold rounded-xl hover:from-accent-500 hover:to-accent-400 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+                            <span id="sow-loading" class="htmx-indicator mr-2">
+                                <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </span>
+                            Generate SOW
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Result Area -->
+    <div id="result" class="mt-8"></div>
+    
+    <!-- Recent Generations -->
+    {% if recent_requests %}
+    <div class="mt-12">
+        <h2 class="text-xl font-semibold text-white mb-6">Recent Generations</h2>
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <table class="w-full">
+                <thead class="bg-slate-800/50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Type</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Course</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Status</th>
+                        <th class="px-6 py-4 text-left text-sm font-medium text-gray-400">Date</th>
+                        <th class="px-6 py-4 text-right text-sm font-medium text-gray-400">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    {% for req in recent_requests %}
+                    <tr class="hover:bg-slate-800/30">
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if req.type == 'mtp' %}bg-primary-500/20 text-primary-400{% else %}bg-accent-500/20 text-accent-400{% endif %}">
+                                {{ req.type|upper }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-white">{{ req.course_code }}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if req.status == 'completed' %}bg-green-500/20 text-green-400
+                                {% elif req.status == 'failed' %}bg-red-500/20 text-red-400
+                                {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+                                {{ req.status|title }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-400">{{ req.created_at|date:"M d, Y H:i" }}</td>
+                        <td class="px-6 py-4 text-right">
+                            {% if req.status == 'completed' %}
+                            <div class="flex justify-end space-x-2">
+                                <a href="{% url 'generator:download' req.id 'markdown' %}" 
+                                   class="px-3 py-1.5 text-xs font-medium text-gray-300 bg-slate-700 rounded-lg hover:bg-slate-600">
+                                    .md
+                                </a>
+                                <a href="{% url 'generator:download' req.id 'docx' %}"
+                                   class="px-3 py-1.5 text-xs font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-500">
+                                    .docx
+                                </a>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function updateFileName(input, targetId) {
+    const target = document.getElementById(targetId);
+    if (input.files.length > 0) {
+        target.textContent = input.files[0].name;
+    }
+}
+</script>
+{% endblock %}
